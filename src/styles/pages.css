@@ -1,0 +1,39 @@
+/* ================= Login ================= */
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.auth-hero-content { display: none; }
+.auth-hero h1 { font-size: var(--fs-3xl); max-width: 14ch; }
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5) var(--space-4);
+}
+.auth-card { width: min(420px, 100%); padding: var(--space-6) var(--space-5); }
+
+@media (min-width: 1024px) {
+  .auth { grid-template-columns: 1fr 1fr; }
+  .auth-hero { padding: var(--space-7); }
+  .auth-hero-content { display: block; margin: auto 0; }
+}
+
+/* ================= Pantallas base ================= */
+.list { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  box-shadow: none;
+}
