@@ -79,3 +79,6 @@ export interface Appointment {
   status: AppointmentStatus;
   createdAt: string;
 }
+
+/** Datos para agendar una cita (sin campos generados por el sistema). */
+export type AppointmentInput = Pick<Appointment, 'petId' | 'providerId' | 'date' | 'time' | 'notes'>;
