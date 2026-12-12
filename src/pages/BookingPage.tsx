@@ -1,11 +1,12 @@
 /* =========================================================
    Página de Agendamiento de Citas (RF04, HU1)
-   Formulario para elegir mascota, proveedor, fecha y hora,
-   validar "Campo obligatorio" y guardar la cita como 'pendiente'.
+   Formulario en Modal para elegir mascota, proveedor, fecha
+   y hora, validar "Campo obligatorio" y guardar como 'pendiente'.
    ========================================================= */
 import { CalendarPlus, PawPrint } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Modal } from '../components/Modal';
 import { PageHeader } from '../components/ui';
 import { useAuth } from '../context/authContextValue';
 import {
@@ -107,121 +108,108 @@ export function BookingPage() {
           </Link>
         </div>
       ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="card form-stack"
-          style={{ maxWidth: '580px' }}
-          noValidate
-        >
-          <div className="field">
-            <label htmlFor="booking-pet">Mascota *</label>
-            <select
-              id="booking-pet"
-              value={petId}
-              onChange={(e) => {
-                setPetId(e.target.value);
-                if (errors.petId) setErrors((prev) => ({ ...prev, petId: undefined }));
-              }}
-            >
-              <option value="">-- Selecciona una mascota --</option>
-              {pets.map((pet) => (
-                <option key={pet.id} value={pet.id}>
-                  {pet.name} ({SPECIES_LABELS[pet.species]} · {pet.breed})
-                </option>
-              ))}
-            </select>
-            {errors.petId && (
-              <span className="field-error" style={{ color: '#dc2626', fontSize: '0.85rem' }}>
-                {errors.petId}
-              </span>
-            )}
-          </div>
+        <Modal title="Agendar Cita" onClose={() => navigate('/citas')}>
+          <form onSubmit={handleSubmit} className="form-stack" noValidate>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="booking-pet">Mascota</label>
+                <select
+                  id="booking-pet"
+                  className={`select ${errors.petId ? 'invalid' : ''}`}
+                  value={petId}
+                  onChange={(e) => {
+                    setPetId(e.target.value);
+                    if (errors.petId) setErrors((prev) => ({ ...prev, petId: undefined }));
+                  }}
+                >
+                  <option value="">Selecciona una mascota</option>
+                  {pets.map((pet) => (
+                    <option key={pet.id} value={pet.id}>
+                      {pet.name} ({SPECIES_LABELS[pet.species]} · {pet.breed})
+                    </option>
+                  ))}
+                </select>
+                {errors.petId && <span className="error">{errors.petId}</span>}
+              </div>
 
-          <div className="field">
-            <label htmlFor="booking-provider">Servicio / Proveedor *</label>
-            <select
-              id="booking-provider"
-              value={providerId}
-              onChange={(e) => {
-                setProviderId(e.target.value);
-                if (errors.providerId) setErrors((prev) => ({ ...prev, providerId: undefined }));
-              }}
-            >
-              <option value="">-- Selecciona un proveedor --</option>
-              {providers.map((prov) => (
-                <option key={prov.id} value={prov.id}>
-                  {prov.name} ({prov.category})
-                </option>
-              ))}
-            </select>
-            {errors.providerId && (
-              <span className="field-error" style={{ color: '#dc2626', fontSize: '0.85rem' }}>
-                {errors.providerId}
-              </span>
-            )}
-          </div>
+              <div className="field">
+                <label htmlFor="booking-provider">Servicio / Proveedor</label>
+                <select
+                  id="booking-provider"
+                  className={`select ${errors.providerId ? 'invalid' : ''}`}
+                  value={providerId}
+                  onChange={(e) => {
+                    setProviderId(e.target.value);
+                    if (errors.providerId) setErrors((prev) => ({ ...prev, providerId: undefined }));
+                  }}
+                >
+                  <option value="">Selecciona un proveedor</option>
+                  {providers.map((prov) => (
+                    <option key={prov.id} value={prov.id}>
+                      {prov.name} ({prov.category})
+                    </option>
+                  ))}
+                </select>
+                {errors.providerId && <span className="error">{errors.providerId}</span>}
+              </div>
 
-          <div className="grid grid-2">
-            <div className="field">
-              <label htmlFor="booking-date">Fecha *</label>
-              <input
-                id="booking-date"
-                type="date"
-                value={date}
-                onChange={(e) => {
-                  setDate(e.target.value);
-                  if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
-                }}
-              />
-              {errors.date && (
-                <span className="field-error" style={{ color: '#dc2626', fontSize: '0.85rem' }}>
-                  {errors.date}
-                </span>
-              )}
+              <div className="field">
+                <label htmlFor="booking-date">Fecha</label>
+                <input
+                  id="booking-date"
+                  type="date"
+                  className={`input ${errors.date ? 'invalid' : ''}`}
+                  value={date}
+                  onChange={(e) => {
+                    setDate(e.target.value);
+                    if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
+                  }}
+                />
+                {errors.date && <span className="error">{errors.date}</span>}
+              </div>
+
+              <div className="field">
+                <label htmlFor="booking-time">Hora</label>
+                <input
+                  id="booking-time"
+                  type="time"
+                  className={`input ${errors.time ? 'invalid' : ''}`}
+                  value={time}
+                  onChange={(e) => {
+                    setTime(e.target.value);
+                    if (errors.time) setErrors((prev) => ({ ...prev, time: undefined }));
+                  }}
+                />
+                {errors.time && <span className="error">{errors.time}</span>}
+              </div>
             </div>
 
             <div className="field">
-              <label htmlFor="booking-time">Hora *</label>
-              <input
-                id="booking-time"
-                type="time"
-                value={time}
-                onChange={(e) => {
-                  setTime(e.target.value);
-                  if (errors.time) setErrors((prev) => ({ ...prev, time: undefined }));
-                }}
+              <label htmlFor="booking-notes">
+                Notas adicionales <span className="muted">(opcional)</span>
+              </label>
+              <textarea
+                id="booking-notes"
+                className="textarea"
+                placeholder="Ej. Síntomas, vacunas pendientes o indicaciones especiales…"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
-              {errors.time && (
-                <span className="field-error" style={{ color: '#dc2626', fontSize: '0.85rem' }}>
-                  {errors.time}
-                </span>
-              )}
             </div>
-          </div>
 
-          <div className="field">
-            <label htmlFor="booking-notes">Notas adicionales (opcional)</label>
-            <textarea
-              id="booking-notes"
-              rows={3}
-              placeholder="Ej. Síntomas, vacunas pendientes o indicaciones especiales"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
+            {submitError && <div className="alert alert-error">{submitError}</div>}
 
-          {submitError && <div className="alert alert-error">{submitError}</div>}
-
-          <div className="form-actions">
-            <Link to="/citas" className="btn btn-ghost">
-              Cancelar
-            </Link>
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              <CalendarPlus size={18} />
-              {submitting ? 'Guardando…' : 'Confirmar Agendamiento'}
-            </button>
-          </div>
-        </form>
+            <div className="form-actions">
+              <button type="button" className="btn btn-ghost" onClick={() => navigate('/citas')}>
+                Cancelar
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                <CalendarPlus size={18} />
+                {submitting ? 'Guardando…' : 'Confirmar Agendamiento'}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
