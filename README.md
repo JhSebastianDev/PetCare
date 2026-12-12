@@ -2,7 +2,7 @@
 
 Plataforma web integral para la gestión de salud y bienestar de mascotas. Conecta a dueños de mascotas con veterinarios, paseadores, peluquerías y guarderías.
 
-> **Estado:** base del proyecto (tema visual, layout, login y estructura de pantallas). Las secciones de cada pantalla están marcadas con `Placeholder` para ir construyéndolas.
+> **Estado:** MVP en desarrollo. Ya funcionan el registro y el inicio de sesión con roles y la gestión de mascotas. Las pantallas que aún muestran `Placeholder` están asignadas a otros integrantes (ver [División del trabajo](#-división-del-trabajo)).
 
 ## 🛠️ Tecnologías
 
@@ -30,6 +30,23 @@ npm run dev
 ```
 
 Abrir [http://localhost:5173](http://localhost:5173).
+
+### Cuentas de prueba
+
+Se crean solas la primera vez que se abre la app. También se puede entrar con los botones de la pantalla de login.
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Dueño de Mascota | `camila@petcare.com` | `petcare123` |
+| Proveedor | `carlos@petcare.com` | `petcare123` |
+
+## 💾 Datos
+
+Por ahora los datos se guardan en el navegador (`localStorage`) mediante una capa de servicios en [`src/data/`](src/data/). Todas las funciones son `async`, así que más adelante se pueden reemplazar por llamadas a una API sin cambiar las pantallas.
+
+- Los tipos compartidos por todo el equipo están en [`src/types.ts`](src/types.ts) (`User`, `Pet`, `Provider`, `Appointment`…).
+- Las contraseñas se guardan como hash SHA-256 con sal, nunca en texto plano (RNF01).
+- Para reiniciar los datos: DevTools → Application → Local Storage → borrar las claves `petcare:*`.
 
 ### Scripts
 
@@ -67,35 +84,64 @@ Basado en el UI Kit de Figma, con enfoque **Mobile First**. Todos los colores y 
 ```
 src/
 ├── components/
-│   ├── AppLayout.tsx      Barra superior + sidebar (escritorio) / barra inferior (móvil)
+│   ├── AppLayout.tsx      Barra superior + sidebar (escritorio) / barra inferior (móvil), menú por rol
+│   ├── ProtectedRoute.tsx Protege rutas por sesión y por rol
+│   ├── Modal.tsx          Ventana modal
+│   ├── ProfileCard.tsx    Datos de contacto del usuario (ver / editar)
+│   ├── PetForm.tsx        Formulario de mascota
 │   └── ui.tsx             Logo, PageHeader, Placeholder
+├── context/
+│   ├── AuthContext.tsx    Proveedor de sesión (AuthProvider)
+│   └── authContextValue.ts  Hook useAuth()
+├── data/
+│   ├── storage.ts         Persistencia en localStorage
+│   ├── authService.ts     Registro, login, sesión y perfil
+│   └── petService.ts      CRUD de mascotas
 ├── pages/
 │   ├── LoginPage.tsx      Inicio de sesión
+│   ├── RegisterPage.tsx   Registro con selección de rol
 │   ├── DashboardPage.tsx  Inicio
 │   ├── PetsPage.tsx       Mi Perfil y Mascotas
 │   ├── AppointmentsPage.tsx  Citas (Pendientes / Próximas / Historial)
 │   ├── ProvidersPage.tsx  Directorio de proveedores
-│   └── HistoryPage.tsx    Historial médico
+│   ├── HistoryPage.tsx    Historial médico
+│   ├── ProviderRequestsPage.tsx  Solicitudes recibidas (proveedor)
+│   └── ProfilePage.tsx    Perfil del proveedor
 ├── styles/
 │   ├── theme.css          Variables de diseño (colores, fuentes, espaciado)
 │   ├── base.css           Estilos globales
 │   ├── components.css     Botones, inputs, tarjetas, tabs
 │   ├── layout.css         Estructura y navegación
 │   └── pages.css          Estilos por pantalla
+├── types.ts             Modelo de datos compartido
 ├── App.tsx                Rutas
 └── main.tsx               Punto de entrada
 ```
 
 ## 🧭 Rutas
 
-| Ruta | Pantalla |
-|---|---|
-| `/login` | Inicio de sesión |
-| `/` | Inicio (Dashboard) |
-| `/mascotas` | Mi Perfil y Mascotas |
-| `/citas` | Mis Citas |
-| `/proveedores` | Proveedores |
-| `/historial` | Historial médico |
+| Ruta | Pantalla | Acceso |
+|---|---|---|
+| `/login` | Inicio de sesión | Sin sesión |
+| `/registro` | Crear cuenta | Sin sesión |
+| `/` | Inicio (Dashboard) | Ambos roles |
+| `/mascotas` | Mi Perfil y Mascotas | Dueño |
+| `/citas` | Mis Citas | Dueño |
+| `/proveedores` | Proveedores | Dueño |
+| `/historial` | Historial médico | Dueño |
+| `/solicitudes` | Solicitudes recibidas | Proveedor |
+| `/perfil` | Mi Perfil | Proveedor |
+
+## 🧩 División del trabajo
+
+Cada integrante desarrolla una funcionalidad completa en su propia rama, nombrada `feature/<funcionalidad>-<responsable>`, y la integra a `main` mediante un Pull Request.
+
+| Integrante | Funcionalidad | Requisitos | Rama |
+|---|---|---|---|
+| Jhoan | Login, registro con roles, rutas protegidas y gestión de mascotas | RF01, RF02 | `feature/login-mascotas-jhoan` |
+| Mayda | Inicio, catálogo de proveedores con filtros y perfil del proveedor | RF03 | `feature/catalogo-mayda` |
+| Juan Camilo | Agendamiento de citas (fecha, hora, validaciones) | RF04, HU1 | `feature/agendamiento-juancamilo` |
+| Kevin | Mis Citas y panel de solicitudes del proveedor (máquina de estados) | RF05, HU2 | `feature/citas-solicitudes-kevin` |
 
 ## 👥 Equipo
 
