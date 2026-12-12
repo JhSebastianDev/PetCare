@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout';
 import { GuestRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { AppointmentsPage } from './pages/AppointmentsPage';
+import { BookingPage } from './pages/BookingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { LoginPage } from './pages/LoginPage';
@@ -26,6 +27,7 @@ export default function App() {
             {/* Dueño de mascota */}
             <Route path="mascotas" element={<ProtectedRoute roles={['owner']}><PetsPage /></ProtectedRoute>} />
             <Route path="citas" element={<ProtectedRoute roles={['owner']}><AppointmentsPage /></ProtectedRoute>} />
+            <Route path="agendar" element={<ProtectedRoute roles={['owner']}><BookingPage /></ProtectedRoute>} />
             <Route path="proveedores" element={<ProtectedRoute roles={['owner']}><ProvidersPage /></ProtectedRoute>} />
             <Route path="historial" element={<ProtectedRoute roles={['owner']}><HistoryPage /></ProtectedRoute>} />
 
