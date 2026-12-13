@@ -266,3 +266,44 @@
   .modal-backdrop { place-items: center; padding: var(--space-4); }
   .modal { width: min(560px, 100%); border-radius: var(--radius-lg); }
 }
+
+/* ---------- Chips de estado / filtros ---------- */
+.chip { gap: 4px; }
+.chip-success { background: var(--color-success-light); color: var(--color-success); }
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.filter-chip:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.filter-chip.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+/* Estado de una cita */
+.status {
+  display: inline-flex;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.status-pendiente { background: var(--color-warning-light); color: var(--color-warning); }
+.status-confirmada { background: var(--color-success-light); color: var(--color-success); }
+.status-rechazada { background: var(--color-danger-light); color: var(--color-danger); }
+.status-finalizada { background: var(--color-primary-light); color: var(--color-primary); }
