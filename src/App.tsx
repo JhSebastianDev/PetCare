@@ -9,6 +9,7 @@ import { HistoryPage } from './pages/HistoryPage';
 import { LoginPage } from './pages/LoginPage';
 import { PetsPage } from './pages/PetsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ProviderProfilePage } from './pages/ProviderProfilePage';
 import { ProviderRequestsPage } from './pages/ProviderRequestsPage';
 import { ProvidersPage } from './pages/ProvidersPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="citas" element={<ProtectedRoute roles={['owner']}><AppointmentsPage /></ProtectedRoute>} />
             <Route path="agendar" element={<ProtectedRoute roles={['owner']}><BookingPage /></ProtectedRoute>} />
             <Route path="proveedores" element={<ProtectedRoute roles={['owner']}><ProvidersPage /></ProtectedRoute>} />
+            <Route path="proveedores/:id" element={<ProtectedRoute roles={['owner']}><ProviderProfilePage /></ProtectedRoute>} />
             <Route path="historial" element={<ProtectedRoute roles={['owner']}><HistoryPage /></ProtectedRoute>} />
 
             {/* Proveedor */}
