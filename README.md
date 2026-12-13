@@ -89,6 +89,8 @@ src/
 │   ├── Modal.tsx          Ventana modal
 │   ├── ProfileCard.tsx    Datos de contacto del usuario (ver / editar)
 │   ├── PetForm.tsx        Formulario de mascota
+│   ├── AppointmentCard.tsx  Tarjeta de cita (dueño y proveedor)
+│   ├── StatusTabs.tsx     Pestañas con contador por estado
 │   └── ui.tsx             Logo, PageHeader, Placeholder
 ├── context/
 │   ├── AuthContext.tsx    Proveedor de sesión (AuthProvider)
@@ -96,7 +98,9 @@ src/
 ├── data/
 │   ├── storage.ts         Persistencia en localStorage
 │   ├── authService.ts     Registro, login, sesión y perfil
-│   └── petService.ts      CRUD de mascotas
+│   ├── petService.ts      CRUD de mascotas
+│   ├── appointmentService.ts  Citas, solicitudes y cambio de estado
+│   └── appointmentStatus.ts   Máquina de estados de las citas
 ├── pages/
 │   ├── LoginPage.tsx      Inicio de sesión
 │   ├── RegisterPage.tsx   Registro con selección de rol
