@@ -51,6 +51,13 @@ export type PetInput = Pick<Pet, 'name' | 'species' | 'breed' | 'age' | 'medical
 /** Categorías del catálogo (RF03). */
 export type ServiceCategory = 'veterinaria' | 'paseo' | 'peluqueria' | 'guarderia';
 
+export const CATEGORY_LABELS: Record<ServiceCategory, string> = {
+  veterinaria: 'Veterinaria',
+  paseo: 'Paseo',
+  peluqueria: 'Peluquería',
+  guarderia: 'Guardería',
+};
+
 /** Proveedor de servicios (RF03). */
 export interface Provider {
   id: string;
@@ -62,6 +69,14 @@ export interface Provider {
   rating: number;
   location: string;
   verified: boolean;
+  /** Número de reseñas que respaldan la calificación. */
+  reviewCount?: number;
+  /** Teléfono de contacto (botón "Contactar" por WhatsApp). */
+  phone?: string;
+  /** Horario de atención, ej. "Lun a Sáb · 8:00 a 18:00". */
+  schedule?: string;
+  /** Servicios que ofrece. */
+  services?: string[];
 }
 
 /** Máquina de estados de una cita (RF05). */
