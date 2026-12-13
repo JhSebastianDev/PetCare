@@ -1,17 +1,30 @@
-import { Calendar, Clock, Plus } from 'lucide-react';
+import { Calendar, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AppointmentCard } from '../components/AppointmentCard';
+import { StatusTabs } from '../components/StatusTabs';
 import { PageHeader } from '../components/ui';
 import { useAuth } from '../context/authContextValue';
 import { listAppointmentsByOwner, listProvidersForBooking } from '../data/appointmentService';
+import { isFinalStatus } from '../data/appointmentStatus';
 import { listPets } from '../data/petService';
-import type { Appointment, Pet, Provider } from '../types';
+import { CATEGORY_LABELS, type Appointment, type AppointmentStatus, type Pet, type Provider } from '../types';
 
 const tabs = ['Pendientes', 'Próximas', 'Historial'] as const;
+type Tab = (typeof tabs)[number];
 
+/** Explica al dueño qué significa el estado de su cita. */
+const STATUS_HINTS: Record<AppointmentStatus, string> = {
+  pendiente: 'Esperando respuesta del proveedor.',
+  confirmada: 'El proveedor confirmó tu cita.',
+  rechazada: 'El proveedor no pudo atender esta solicitud.',
+  finalizada: 'El servicio ya fue prestado.',
+};
+
+/** Mis Citas: seguimiento de las reservas del dueño según su estado (RF05). */
 export function AppointmentsPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<(typeof tabs)[number]>(tabs[0]);
+  const [tab, setTab] = useState<Tab>('Pendientes');
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [petsMap, setPetsMap] = useState<Record<string, Pet>>({});
   const [providersMap, setProvidersMap] = useState<Record<string, Provider>>({});
@@ -36,11 +49,17 @@ export function AppointmentsPage() {
     };
   }, [user]);
 
-  const filtered = appointments.filter((app) => {
-    if (tab === 'Pendientes') return app.status === 'pendiente';
-    if (tab === 'Próximas') return app.status === 'confirmada';
-    return app.status === 'finalizada' || app.status === 'rechazada';
-  });
+  const groups: Record<Tab, Appointment[]> = {
+    Pendientes: appointments.filter((a) => a.status === 'pendiente'),
+    Próximas: appointments.filter((a) => a.status === 'confirmada'),
+    Historial: appointments.filter((a) => isFinalStatus(a.status)).reverse(),
+  };
+  const counts: Record<Tab, number> = {
+    Pendientes: groups.Pendientes.length,
+    Próximas: groups.Próximas.length,
+    Historial: groups.Historial.length,
+  };
+  const visible = groups[tab];
 
   return (
     <div className="page">
@@ -52,48 +71,31 @@ export function AppointmentsPage() {
       </div>
 
       <div>
-        <div className="tabs" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              className={`tab ${tab === t ? 'active' : ''}`}
-              onClick={() => setTab(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <StatusTabs tabs={tabs} value={tab} counts={counts} onChange={setTab} />
 
         {loading ? (
           <p className="muted">Cargando citas…</p>
-        ) : filtered.length === 0 ? (
-          <div className="card empty-state" style={{ marginTop: '1rem' }}>
+        ) : visible.length === 0 ? (
+          <div className="card empty-state">
             <Calendar size={36} />
             <h3>No hay citas en "{tab}"</h3>
             <p className="muted">Cuando agendes una cita aparecerá aquí para hacerle seguimiento.</p>
           </div>
         ) : (
-          <div className="grid grid-2" style={{ marginTop: '1rem' }}>
-            {filtered.map((app) => (
-              <article key={app.id} className="card">
-                <div className="section-header">
-                  <h3>{petsMap[app.petId]?.name ?? 'Mascota'}</h3>
-                  <span className="count-badge" style={{ textTransform: 'capitalize' }}>
-                    {app.status}
-                  </span>
-                </div>
-                <p className="muted">{providersMap[app.providerId]?.name ?? 'Proveedor'}</p>
-                <p className="small">
-                  <Calendar size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-                  {app.date} ·{' '}
-                  <Clock size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
-                  {app.time}
-                </p>
-                {app.notes && <p className="small muted">{app.notes}</p>}
-              </article>
-            ))}
+          <div className="grid grid-2">
+            {visible.map((app) => {
+              const provider = providersMap[app.providerId];
+              return (
+                <AppointmentCard
+                  key={app.id}
+                  appointment={app}
+                  title={petsMap[app.petId]?.name ?? 'Mascota'}
+                  subtitle={provider ? `${provider.name} · ${CATEGORY_LABELS[provider.category]}` : 'Proveedor'}
+                >
+                  <p className="small">{STATUS_HINTS[app.status]}</p>
+                </AppointmentCard>
+              );
+            })}
           </div>
         )}
       </div>

@@ -130,6 +130,12 @@ export function getCurrentUser(): User | null {
   return user ? toPublicUser(user) : null;
 }
 
+/** Datos públicos de un usuario (para mostrar el contacto del dueño en una solicitud). */
+export async function getUser(id: string): Promise<User | undefined> {
+  const user = readCollection<StoredUser>(USERS_KEY).find((u) => u.id === id);
+  return user && toPublicUser(user);
+}
+
 /** Actualiza los datos de contacto del usuario (bloque "Datos del Dueño"). */
 export async function updateProfile(userId: string, data: Pick<User, 'name' | 'phone' | 'address'>): Promise<User> {
   await delay();
